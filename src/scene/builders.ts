@@ -1867,6 +1867,628 @@ export function buildRestroomBuilding(
   return group;
 }
 
+export function buildBuilding8CanteenAndAuditorium(
+  locationId: string,
+  position: [number, number, number],
+  width: number,
+  depth: number,
+  mats: CampusMaterialLibrary,
+): THREE.Group {
+  const group = new THREE.Group();
+  group.position.set(...position);
+
+  // 1. Concrete foundation terrace slab for Floor 1 Open Canteen
+  const plinth = new THREE.Mesh(
+    new THREE.BoxGeometry(width + 0.8, 0.4, depth + 0.8),
+    mats.concreteLight,
+  );
+  plinth.position.y = 0.2;
+  plinth.receiveShadow = true;
+  plinth.castShadow = true;
+  group.add(plinth);
+
+  const floor1H = 3.0;
+  const slab2Y = 0.4 + floor1H; // y = 3.4
+
+  // 2. Floor 1 Open-Air Canteen (ชั้นที่ 1 โรงอาหารแบบเปิดโล่ง)
+  // Open corner columns at left & right ends so Floor 1 canteen stays completely open-air
+  for (const side of [-1, 1]) {
+    for (const cz of [-(depth / 2 - 0.45), depth / 2 - 0.45]) {
+      const cornerCol = new THREE.Mesh(
+        new THREE.BoxGeometry(0.48, floor1H, 0.48),
+        mats.wallTrimSlate,
+      );
+      cornerCol.position.set(side * (width / 2 - 0.45), 0.4 + floor1H / 2, cz);
+      cornerCol.castShadow = true;
+      group.add(cornerCol);
+    }
+  }
+
+  // Open colonnade columns along Front (+Z) and Back (-Z) supporting Floor 2
+  const colXs = [-6.8, -3.4, 0, 3.4, 6.8];
+  for (const cx of colXs) {
+    for (const cz of [-(depth / 2 - 0.45), depth / 2 - 0.45]) {
+      const pillar = new THREE.Mesh(
+        new THREE.BoxGeometry(0.42, floor1H, 0.42),
+        mats.wallSoftWhite,
+      );
+      pillar.position.set(cx, 0.4 + floor1H / 2, cz);
+      pillar.castShadow = true;
+      group.add(pillar);
+    }
+  }
+
+  // Food vendor stall row along the North back edge (-Z), keeping South & center fully open-air
+  const stallW = width - 3.6;
+  const stallBack = new THREE.Mesh(
+    new THREE.BoxGeometry(stallW, 2.55, 1.5),
+    mats.wallCream,
+  );
+  stallBack.position.set(0, 0.4 + 1.275, -depth / 2 + 1.1);
+  stallBack.castShadow = true;
+  stallBack.receiveShadow = true;
+  group.add(stallBack);
+
+  const stallWindow = new THREE.Mesh(
+    new THREE.BoxGeometry(stallW - 0.8, 1.0, 1.56),
+    mats.windowGlass,
+  );
+  stallWindow.position.set(0, 0.4 + 1.55, -depth / 2 + 1.1);
+  group.add(stallWindow);
+
+  const counterLedge = new THREE.Mesh(
+    new THREE.BoxGeometry(stallW + 0.2, 0.16, 0.55),
+    mats.wallTrimBlue,
+  );
+  counterLedge.position.set(0, 0.4 + 0.98, -depth / 2 + 2.02);
+  group.add(counterLedge);
+
+  // Open-air canteen tables & benches arranged in 2 visible rows
+  const tableMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.45 });
+  const benchMat = new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.58 });
+  const tableXs = [-6.6, -4.0, -1.35, 1.35, 4.0, 6.6];
+  const tableZs = [0.25, 2.9];
+  tableXs.forEach((tx) => {
+    tableZs.forEach((tz) => {
+      const top = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.1, 0.85), tableMat);
+      top.position.set(tx, 0.4 + 0.76, tz);
+      top.castShadow = true;
+      group.add(top);
+
+      for (const bz of [-0.62, 0.62]) {
+        const bench = new THREE.Mesh(new THREE.BoxGeometry(1.65, 0.4, 0.28), benchMat);
+        bench.position.set(tx, 0.4 + 0.22, tz + bz);
+        group.add(bench);
+      }
+    });
+  });
+
+  // Bright warm ceiling strip lights inside the Floor 1 open-air canteen
+  for (const lx of [-5.5, 0, 5.5]) {
+    for (const lz of [-0.6, 2.4]) {
+      const lamp = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.08, 0.22), mats.lampBulb);
+      lamp.position.set(lx, slab2Y - 0.12, lz);
+      group.add(lamp);
+    }
+  }
+
+  // 3. Floor 2 Auditorium Hall (ชั้นที่ 2 หอประชุมกัลปพฤกษ์)
+  const floor2Trim = new THREE.Mesh(
+    new THREE.BoxGeometry(width + 0.45, 0.42, depth + 0.45),
+    mats.wallTrimSlate,
+  );
+  floor2Trim.position.y = slab2Y + 0.12;
+  floor2Trim.castShadow = true;
+  group.add(floor2Trim);
+
+  const hallH = 3.5;
+  const hallBody = new THREE.Mesh(
+    new THREE.BoxGeometry(width, hallH, depth),
+    mats.wallCream,
+  );
+  hallBody.position.y = slab2Y + 0.32 + hallH / 2;
+  hallBody.castShadow = true;
+  hallBody.receiveShadow = true;
+  group.add(hallBody);
+
+  // Tall auditorium glass window bands & vertical pilasters along Floor 2
+  const hallWin = new THREE.Mesh(
+    new THREE.BoxGeometry(width - 2.6, hallH * 0.56, depth + 0.16),
+    mats.windowGlass,
+  );
+  hallWin.position.y = slab2Y + 0.32 + hallH * 0.52;
+  group.add(hallWin);
+
+  const pilasterCount = 6;
+  for (let m = 1; m < pilasterCount; m++) {
+    const mx = -(width - 2.6) / 2 + (m * (width - 2.6)) / pilasterCount;
+    const pilaster = new THREE.Mesh(
+      new THREE.BoxGeometry(0.32, hallH * 0.68, depth + 0.24),
+      mats.wallSoftWhite,
+    );
+    pilaster.position.set(mx, slab2Y + 0.32 + hallH * 0.52, 0);
+    group.add(pilaster);
+  }
+
+  // End-cap architectural corner trim on Floor 2 (leaving side doorways open for stairs)
+  for (const side of [-1, 1]) {
+    for (const cz of [-(depth / 2 - 0.55), depth / 2 - 0.55]) {
+      const cornerTrim = new THREE.Mesh(
+        new THREE.BoxGeometry(1.1, hallH + 0.2, 1.3),
+        mats.wallTrimSlate,
+      );
+      cornerTrim.position.set(side * (width / 2 - 0.45), slab2Y + 0.32 + hallH / 2, cz);
+      cornerTrim.castShadow = true;
+      group.add(cornerTrim);
+    }
+  }
+
+  // 3B. Two-way Exterior Staircase on the West side ONLY (ข้างสวนหย่อม ขึ้นได้ทั้ง 2 ทาง ทั้งจากด้านหน้าและด้านหลัง; ไม่มีบันไดฝั่งอาคาร 9)
+  const stairX = -(width / 2 + 0.88);
+  const outerX = -(width / 2 + 1.58);
+
+  // Central Floor 2 Auditorium entrance landing deck at z = 0
+  const upperLanding = new THREE.Mesh(
+    new THREE.BoxGeometry(1.85, 0.34, 2.8),
+    mats.wallSoftWhite,
+  );
+  upperLanding.position.set(stairX, slab2Y + 0.14, 0);
+  upperLanding.castShadow = true;
+  upperLanding.receiveShadow = true;
+  group.add(upperLanding);
+
+  const landingRailOuter = new THREE.Mesh(
+    new THREE.BoxGeometry(0.14, 0.9, 2.8),
+    mats.wallTrimSlate,
+  );
+  landingRailOuter.position.set(outerX, slab2Y + 0.72, 0);
+  group.add(landingRailOuter);
+
+  // Support piers under the central Floor 2 landing & both stair flights
+  for (const pz of [-2.8, -1.25, 1.25, 2.8]) {
+    const isCenter = Math.abs(pz) < 1.5;
+    const postH = isCenter ? slab2Y : 1.75;
+    const post = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.1, 0.12, postH, 8),
+      mats.darkSteel,
+    );
+    post.position.set(outerX, postH / 2, pz);
+    post.castShadow = true;
+    group.add(post);
+  }
+
+  // Auditorium Floor 2 entrance doorway frame & glass double-doors on West side (z = 0)
+  const doorFrame = new THREE.Mesh(
+    new THREE.BoxGeometry(0.18, 2.35, 1.9),
+    mats.wallTrimSlate,
+  );
+  doorFrame.position.set(-(width / 2 + 0.04), slab2Y + 1.48, 0);
+  group.add(doorFrame);
+
+  const doorGlass = new THREE.Mesh(
+    new THREE.BoxGeometry(0.24, 2.05, 1.5),
+    mats.windowGlass,
+  );
+  doorGlass.position.set(-(width / 2 + 0.04), slab2Y + 1.42, 0);
+  group.add(doorGlass);
+
+  // Protective porch canopy & night lamp over the Floor 2 Auditorium West entrance
+  const canopy = new THREE.Mesh(
+    new THREE.BoxGeometry(1.95, 0.14, 3.1),
+    mats.roofBrickOrange,
+  );
+  canopy.position.set(stairX, slab2Y + 2.85, 0);
+  canopy.rotation.z = 0.12;
+  canopy.castShadow = true;
+  group.add(canopy);
+
+  const stairLamp = new THREE.Mesh(
+    new THREE.BoxGeometry(0.24, 0.08, 1.6),
+    mats.lampBulb,
+  );
+  stairLamp.position.set(stairX, slab2Y + 2.72, 0);
+  group.add(stairLamp);
+
+  // Symmetrical front (+Z) and back (-Z) stair flights ascending to the central Floor 2 landing
+  for (const zDir of [-1, 1]) {
+    const groundPad = new THREE.Mesh(
+      new THREE.BoxGeometry(1.65, 0.2, 1.2),
+      mats.concreteLight,
+    );
+    groundPad.position.set(stairX, 0.1, zDir * 4.75);
+    groundPad.receiveShadow = true;
+    groundPad.castShadow = true;
+    group.add(groundPad);
+
+    const stepCount = 8;
+    for (let s = 0; s < stepCount; s++) {
+      const t = (s + 0.5) / stepCount;
+      const sy = 0.24 + t * (slab2Y + 0.06);
+      const sz = zDir * (4.35 - t * 2.9);
+      const step = new THREE.Mesh(
+        new THREE.BoxGeometry(1.38, 0.28, 0.44),
+        mats.concreteLight,
+      );
+      step.position.set(stairX, sy, sz);
+      step.castShadow = true;
+      step.receiveShadow = true;
+      group.add(step);
+    }
+
+    const stringer = new THREE.Mesh(
+      new THREE.BoxGeometry(0.16, 0.34, 4.45),
+      mats.wallTrimSlate,
+    );
+    stringer.position.set(outerX, 1.85, zDir * 2.85);
+    stringer.rotation.x = zDir * Math.atan2(slab2Y, 3.0);
+    stringer.castShadow = true;
+    group.add(stringer);
+
+    const railBar = new THREE.Mesh(
+      new THREE.BoxGeometry(0.12, 0.12, 4.45),
+      mats.wallSoftWhite,
+    );
+    railBar.position.set(outerX, 2.72, zDir * 2.85);
+    railBar.rotation.x = zDir * Math.atan2(slab2Y, 3.0);
+    group.add(railBar);
+  }
+
+  // Eave cornice, under-eave night strip lights & signature brick-orange hipped roof
+  const roofY = slab2Y + 0.32 + hallH;
+  const eave = new THREE.Mesh(
+    new THREE.BoxGeometry(width + 1.2, 0.32, depth + 1.2),
+    mats.wallSoftWhite,
+  );
+  eave.position.y = roofY + 0.16;
+  eave.castShadow = true;
+  group.add(eave);
+
+  for (const lx of [-6.0, 0, 6.0]) {
+    for (const lz of [-(depth / 2 + 0.32), depth / 2 + 0.32]) {
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.08, 0.14), mats.lampBulb);
+      strip.position.set(lx, roofY - 0.02, lz);
+      group.add(strip);
+    }
+  }
+
+  const roof = new THREE.Mesh(
+    createHipRoofGeometry(width + 1.4, depth + 1.4, 3.0),
+    mats.roofBrickOrange,
+  );
+  roof.position.y = roofY + 0.32;
+  roof.castShadow = true;
+  roof.receiveShadow = true;
+  group.add(roof);
+
+  tagInteractive(group, locationId);
+  return group;
+}
+
+export function buildKnCoffeeShop(
+  locationId: string,
+  position: [number, number, number],
+  mats: CampusMaterialLibrary,
+): THREE.Group {
+  const group = new THREE.Group();
+  group.position.set(...position);
+
+  // 1. Concrete cafe deck apron (flush against Building 1 front wall, north of Spine Road)
+  const deck = new THREE.Mesh(
+    new THREE.BoxGeometry(4.8, 0.2, 2.25),
+    mats.concreteLight,
+  );
+  deck.position.y = 0.1;
+  deck.receiveShadow = true;
+  deck.castShadow = true;
+  group.add(deck);
+
+  // 2. Main espresso-wood & cream cafe kiosk cabin on left half
+  const woodMat = new THREE.MeshStandardMaterial({ color: 0x6b3e26, roughness: 0.72, metalness: 0.05 });
+  const cabin = new THREE.Mesh(
+    new THREE.BoxGeometry(3.2, 2.15, 1.45),
+    mats.wallCream,
+  );
+  cabin.position.set(-0.55, 0.2 + 1.075, -0.25);
+  cabin.castShadow = true;
+  cabin.receiveShadow = true;
+  group.add(cabin);
+
+  // Warm timber lower paneling & roof trim
+  const wainscot = new THREE.Mesh(
+    new THREE.BoxGeometry(3.28, 0.88, 1.5),
+    woodMat,
+  );
+  wainscot.position.set(-0.55, 0.2 + 0.44, -0.25);
+  group.add(wainscot);
+
+  // Large front serving glass window & wooden service counter bar (+Z)
+  const glassWindow = new THREE.Mesh(
+    new THREE.BoxGeometry(2.45, 0.96, 0.12),
+    mats.windowGlass,
+  );
+  glassWindow.position.set(-0.55, 1.62, 0.48);
+  group.add(glassWindow);
+
+  const counterBar = new THREE.Mesh(
+    new THREE.BoxGeometry(2.65, 0.12, 0.45),
+    woodMat,
+  );
+  counterBar.position.set(-0.55, 1.12, 0.62);
+  counterBar.castShadow = true;
+  group.add(counterBar);
+
+  // Sloped cafe awning shelter over the counter & cozy night strip light
+  const awning = new THREE.Mesh(
+    new THREE.BoxGeometry(3.55, 0.14, 1.05),
+    mats.roofBrickOrange,
+  );
+  awning.position.set(-0.55, 2.25, 0.68);
+  awning.rotation.x = 0.24;
+  awning.castShadow = true;
+  group.add(awning);
+
+  const underLamp = new THREE.Mesh(
+    new THREE.BoxGeometry(2.4, 0.08, 0.16),
+    mats.lampBulb,
+  );
+  underLamp.position.set(-0.55, 2.14, 0.68);
+  group.add(underLamp);
+
+  // Pitched dark-slate kiosk roof + prominent illuminated "KN COFFEE" rooftop sign
+  const kioskRoof = new THREE.Mesh(
+    createHipRoofGeometry(3.65, 1.85, 0.72),
+    mats.wallTrimSlate,
+  );
+  kioskRoof.position.set(-0.55, 2.38, -0.22);
+  kioskRoof.castShadow = true;
+  group.add(kioskRoof);
+
+  const signBoard = new THREE.Mesh(
+    new THREE.BoxGeometry(2.7, 0.7, 0.18),
+    mats.knCoffeeSignMat,
+  );
+  signBoard.position.set(-0.55, 2.86, 0.48);
+  signBoard.castShadow = true;
+  group.add(signBoard);
+
+  // 3. Outdoor cafe bistro table & stools on the right side of the deck
+  const bistroX = 1.65;
+  const bistroZ = 0.2;
+  const tableLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.14, 0.72, 8), mats.darkSteel);
+  tableLeg.position.set(bistroX, 0.2 + 0.36, bistroZ);
+  group.add(tableLeg);
+
+  const tableTop = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.08, 12), woodMat);
+  tableTop.position.set(bistroX, 0.2 + 0.74, bistroZ);
+  tableTop.castShadow = true;
+  group.add(tableTop);
+
+  const coffeeCup = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.06, 0.14, 8), mats.wallSoftWhite);
+  coffeeCup.position.set(bistroX, 0.2 + 0.85, bistroZ);
+  group.add(coffeeCup);
+
+  for (const sx of [-0.56, 0.56]) {
+    const stool = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.15, 0.46, 8), woodMat);
+    stool.position.set(bistroX + sx, 0.2 + 0.23, bistroZ);
+    stool.castShadow = true;
+    group.add(stool);
+  }
+
+  tagInteractive(group, locationId);
+  return group;
+}
+
+export function buildBuilding1ThreePavilions(
+  locationId: string,
+  position: [number, number, number],
+  mats: CampusMaterialLibrary,
+): THREE.Group {
+  const group = new THREE.Group();
+  group.position.set(...position);
+
+  // 1. Continuous elevated terrace plinth flush with Building 1's ground floor (y = 0..0.45, z = -1.28..+1.15 relative to center z=-2.6)
+  const terraceW = 14.4;
+  const terraceD = 2.45;
+  const plinth = new THREE.Mesh(
+    new THREE.BoxGeometry(terraceW, 0.36, terraceD),
+    mats.concreteLight,
+  );
+  plinth.position.set(0, 0.18, 0);
+  plinth.receiveShadow = true;
+  plinth.castShadow = true;
+  group.add(plinth);
+
+  const deckTile = new THREE.Mesh(
+    new THREE.BoxGeometry(terraceW - 0.25, 0.09, terraceD - 0.2),
+    mats.wallCream,
+  );
+  deckTile.position.set(0, 0.405, -0.04);
+  deckTile.receiveShadow = true;
+  group.add(deckTile);
+
+  // Rear threshold bridge seamlessly attaching directly to Building 1's front wall (-Z)
+  const attachSlab = new THREE.Mesh(
+    new THREE.BoxGeometry(terraceW - 0.6, 0.45, 0.48),
+    mats.concreteLight,
+  );
+  attachSlab.position.set(0, 0.225, -terraceD / 2 - 0.14);
+  attachSlab.receiveShadow = true;
+  group.add(attachSlab);
+
+  // Connecting covered breezeway roof beam linking all 3 pavilions along Building 1's front
+  const backEaveRoof = new THREE.Mesh(
+    new THREE.BoxGeometry(13.6, 0.18, 0.95),
+    mats.roofBrickOrange,
+  );
+  backEaveRoof.position.set(0, 2.72, -0.92);
+  backEaveRoof.rotation.x = 0.22;
+  backEaveRoof.castShadow = true;
+  group.add(backEaveRoof);
+
+  // 2. Three connected Thai Pavilion Bays (เรือนซ้าย - เรือนกลาง - เรือนขวา)
+  const baySpecs = [
+    { x: -4.8, w: 3.8, d: 2.35, colH: 2.35, zOffset: 0.05, isCenter: false },
+    { x: 0.0, w: 4.7, d: 2.55, colH: 2.55, zOffset: 0.12, isCenter: true },
+    { x: 4.8, w: 3.8, d: 2.35, colH: 2.35, zOffset: 0.05, isCenter: false },
+  ];
+
+  baySpecs.forEach((bay) => {
+    const pav = new THREE.Group();
+    pav.position.set(bay.x, 0, bay.zOffset);
+
+    // Front entry steps facing Spine Road (+Z)
+    const stepW = bay.isCenter ? 2.5 : 1.9;
+    const step1 = new THREE.Mesh(new THREE.BoxGeometry(stepW, 0.16, 0.34), mats.concreteLight);
+    step1.position.set(0, 0.08, terraceD / 2 + 0.08);
+    step1.receiveShadow = true;
+    pav.add(step1);
+
+    const step2 = new THREE.Mesh(new THREE.BoxGeometry(stepW - 0.25, 0.16, 0.22), mats.wallSoftWhite);
+    step2.position.set(0, 0.24, terraceD / 2 - 0.04);
+    pav.add(step2);
+
+    // 4 open Thai pavilion columns with golden lotus capitals
+    const colX = bay.w / 2 - 0.34;
+    const colZ = bay.d / 2 - 0.32;
+    const floorY = 0.45;
+    for (const cx of [-colX, colX]) {
+      for (const cz of [-colZ, colZ]) {
+        const colBase = new THREE.Mesh(
+          new THREE.BoxGeometry(0.28, 0.16, 0.28),
+          mats.wallTrimBlue,
+        );
+        colBase.position.set(cx, floorY + 0.08, cz);
+        pav.add(colBase);
+
+        const col = new THREE.Mesh(
+          new THREE.BoxGeometry(0.2, bay.colH, 0.2),
+          mats.wallSoftWhite,
+        );
+        col.position.set(cx, floorY + bay.colH / 2, cz);
+        col.castShadow = true;
+        pav.add(col);
+
+        const capital = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.18, 0.11, 0.18, 8),
+          mats.goldAccent,
+        );
+        capital.position.set(cx, floorY + bay.colH - 0.06, cz);
+        pav.add(capital);
+      }
+    }
+
+    // Perimeter student seating benches along left & right open sides (leaving front & Building 1 passage open)
+    for (const side of [-1, 1]) {
+      const bench = new THREE.Mesh(
+        new THREE.BoxGeometry(0.36, 0.42, bay.d - 0.82),
+        mats.woodTrunk,
+      );
+      bench.position.set(side * (colX - 0.06), floorY + 0.21, 0);
+      bench.castShadow = true;
+      pav.add(bench);
+
+      const backrest = new THREE.Mesh(
+        new THREE.BoxGeometry(0.08, 0.36, bay.d - 0.86),
+        mats.wallSoftWhite,
+      );
+      backrest.position.set(side * (colX + 0.08), floorY + 0.56, 0);
+      pav.add(backrest);
+    }
+
+    // Top tie-beam cornice & warm ceiling lamp inside each pavilion
+    const eaveY = floorY + bay.colH;
+    const cornice = new THREE.Mesh(
+      new THREE.BoxGeometry(bay.w + 0.25, 0.16, bay.d + 0.25),
+      mats.wallSoftWhite,
+    );
+    cornice.position.set(0, eaveY + 0.04, 0);
+    cornice.castShadow = true;
+    pav.add(cornice);
+
+    const lampStrip = new THREE.Mesh(
+      new THREE.BoxGeometry(bay.w * 0.52, 0.08, 0.2),
+      mats.lampBulb,
+    );
+    lampStrip.position.set(0, eaveY - 0.06, 0);
+    pav.add(lampStrip);
+
+    // Main Thai hipped roof
+    const tier1H = bay.isCenter ? 0.92 : 0.88;
+    const roof1 = new THREE.Mesh(
+      createHipRoofGeometry(bay.w + 0.72, bay.d + 0.72, tier1H),
+      mats.roofBrickOrange,
+    );
+    roof1.position.y = eaveY + 0.12;
+    roof1.castShadow = true;
+    roof1.receiveShadow = true;
+    pav.add(roof1);
+
+    // Front-projecting Thai gable porch (มุขหน้า) facing Spine Road (+Z)
+    const gableW = bay.isCenter ? 2.65 : 2.1;
+    const gableH = bay.isCenter ? 0.95 : 0.82;
+    const gableD = bay.d * 0.55 + 0.45;
+    const frontGable = new THREE.Mesh(
+      createGableRoofGeometry(gableD, gableW, gableH),
+      mats.roofBrickOrange,
+    );
+    frontGable.rotation.y = Math.PI / 2;
+    frontGable.position.set(0, eaveY + 0.12, bay.d * 0.28);
+    frontGable.castShadow = true;
+    pav.add(frontGable);
+
+    // Golden Thai pediment emblem (หน้าบัน) & bargeboard trim on front gable
+    const pedShape = new THREE.Shape();
+    pedShape.moveTo(-gableW * 0.42, 0);
+    pedShape.lineTo(gableW * 0.42, 0);
+    pedShape.lineTo(0, gableH * 0.84);
+    pedShape.closePath();
+    const pedGeo = new THREE.ExtrudeGeometry(pedShape, { depth: 0.08, bevelEnabled: false });
+    const pediment = new THREE.Mesh(pedGeo, mats.goldAccent);
+    pediment.position.set(0, eaveY + 0.12, bay.d * 0.28 + gableD / 2 - 0.05);
+    pav.add(pediment);
+
+    // Front Chofa golden horn finial (ช่อฟ้า)
+    const frontChofa = new THREE.Mesh(
+      new THREE.ConeGeometry(0.11, 0.56, 6),
+      mats.goldAccent,
+    );
+    frontChofa.position.set(0, eaveY + 0.12 + gableH + 0.18, bay.d * 0.28 + gableD / 2 - 0.05);
+    frontChofa.rotation.x = 0.25;
+    pav.add(frontChofa);
+
+    if (bay.isCenter) {
+      // Second upper roof tier & central Thai spire on center pavilion (keeping below B1's banner y=4.93)
+      const roof2 = new THREE.Mesh(
+        createHipRoofGeometry(bay.w * 0.66, bay.d * 0.66, 0.68),
+        mats.roofBrickOrange,
+      );
+      roof2.position.y = eaveY + 0.12 + tier1H * 0.58;
+      roof2.castShadow = true;
+      pav.add(roof2);
+
+      const spire = new THREE.Mesh(
+        new THREE.ConeGeometry(0.16, 0.74, 8),
+        mats.goldAccent,
+      );
+      spire.position.y = eaveY + 0.12 + tier1H * 0.58 + 0.68 + 0.28;
+      spire.castShadow = true;
+      pav.add(spire);
+    } else {
+      // Flanking roof ridge golden finials
+      for (const fx of [-bay.w * 0.18, bay.w * 0.18]) {
+        const finial = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.4, 6), mats.goldAccent);
+        finial.position.set(fx, eaveY + 0.12 + tier1H + 0.12, 0);
+        pav.add(finial);
+      }
+    }
+
+    group.add(pav);
+  });
+
+  tagInteractive(group, locationId);
+  return group;
+}
+
 export function buildRoadsAndEnvironment(
   mats: CampusMaterialLibrary,
   handles: AnimatedCampusHandles,
@@ -2314,8 +2936,8 @@ export function buildRoadsAndEnvironment(
   southPark.receiveShadow = true;
   env.add(southPark);
 
-  // Sidewalk plaza under Sala Khun Phaen across Lak Mueang Rd
-  for (const lx of [22]) {
+  // Sidewalk plaza under Sala Khun Phaen directly across Lak Mueang Rd from Central Activity Plaza (x = -3.5)
+  for (const lx of [-3.5]) {
     const pad = new THREE.Mesh(new THREE.BoxGeometry(18, 0.14, 14), mats.concreteLight);
     pad.position.set(lx, 0.02, 58);
     pad.receiveShadow = true;
@@ -2424,8 +3046,8 @@ export function buildInstancedTreesAndLamps(mats: CampusMaterialLibrary): THREE.
     [-14.6, -11.4], [50.6, -14.6],
     [-26.5, 11.2], [-9.2, 16.5], [-32.5, 25],
     [-55, 4.5], [10.4, 7.5], [33, 33.4], [43.5, 33.4],
-    // Across Lak Mueang Rd around the 3 landmarks
-    [-50, 54], [-47, 63], [-27, 54], [-22, 64], [4, 54], [8, 64], [34, 54], [36, 63],
+    // Across Lak Mueang Rd around Sala Khun Phaen & park
+    [-50, 54], [-47, 63], [-27, 54], [-16, 54], [-16, 64], [8, 54], [8, 64], [34, 54], [36, 63],
     // Along Klang Mueang Rd & Khu Mueang Rd
     [-57.5, 12], [-22.2, -31.2], [-16, -32.2], [18, -32.2], [48, -32.2],
   ];
@@ -2569,7 +3191,7 @@ export function buildEntireSchoolCampus(
       position: [-38.5, 0, -7.2],
       width: 22.0,
       depth: 6.8,
-      floors: 4,
+      floors: 3,
       roofMat: mats.roofGreyBlue,
       trimMat: mats.wallTrimBlue,
     },
@@ -2684,7 +3306,7 @@ export function buildEntireSchoolCampus(
   // 3B. สวนหย่อมหน้าอาคาร 7, หน้าอาคาร 8, และข้างอาคาร 7 ระหว่างอาคาร 8 + โรงจอดรถด้านหลังอาคาร 7, 3, 2
   const b7Garden = buildGardenPatch('building-7', [-37, 0, -17.65], 22.0, 2.3, mats, false);
   const b8Garden = buildGardenPatch('building-8', [5.5, 0, -17.65], 18.0, 2.3, mats, false);
-  const gardenBetween78 = buildGardenPatch('garden-7-8', [-13.25, 0, -24.0], 12.2, 9.2, mats, true);
+  const gardenBetween78 = buildGardenPatch('garden-7-8', [-13.85, 0, -24.0], 11.0, 9.2, mats, true);
 
   const parkingB7 = buildCarParkingShed('parking-north', [-37, 0, -31.2], 24.0, 3.2, mats, 0.86);
   const parkingB7Left = buildCarParkingShed('parking-north', [-55.7, 0, -24.9], 15.4, 3.8, mats, 0.82);
@@ -2692,18 +3314,7 @@ export function buildEntireSchoolCampus(
   const parkingB3 = buildCarParkingShed('parking-north', [-38.5, 0, -12.0], 19.0, 2.3, mats, 0.76);
   const parkingB2 = buildCarParkingShed('parking-north', [0.0, 0, -12.0], 20.0, 2.3, mats, 0.76);
 
-  const b8 = buildAcademicBuilding(
-    {
-      locationId: 'building-8',
-      position: [5.5, 0, -24.4],
-      width: 22,
-      depth: 10.6,
-      floors: 3,
-      roofMat: mats.roofBrickOrange,
-      trimMat: mats.wallTrimSlate,
-    },
-    mats,
-  );
+  const b8 = buildBuilding8CanteenAndAuditorium('building-8', [5.5, 0, -24.4], 22, 10.6, mats);
   const b9 = buildAcademicBuilding(
     {
       locationId: 'building-9',
@@ -2773,38 +3384,11 @@ export function buildEntireSchoolCampus(
   // 3D. โดมพักผ่อนและโต๊ะหิน ระหว่างอาคาร 1 กับอาคาร 9 ([36.0, 0, -14.75])
   const domeB1B9 = buildRestDomeWithTables('dome-b1-b9', [36.0, 0, -14.75], mats);
 
-  // 3D-2. ศาลามุข 3 เรือน ติดกับด้านหน้าอาคาร 1 (3 cruciform Thai pavilions attached directly to Building 1's front wall)
-  const pavilionsB1 = new THREE.Group();
-  const pavilionsPlinth = new THREE.Mesh(
-    new THREE.BoxGeometry(11.8, 0.24, 2.4),
-    mats.concreteLight,
-  );
-  pavilionsPlinth.position.set(33.5, 0.12, -3.15);
-  pavilionsPlinth.receiveShadow = true;
-  pavilionsPlinth.castShadow = true;
-  pavilionsB1.add(pavilionsPlinth);
+  // 3D-2. ศาลา 3 เรือน ติดกับด้านหน้าอาคาร 1 (3 connected open-air Thai pavilions attached flush to Building 1's front wall)
+  const pavilionsB1 = buildBuilding1ThreePavilions('pavilions-b1', [34.0, 0, -2.62], mats);
 
-  const b1PavilionConfigs = [
-    { pos: [29.5, 0, -2.85] as [number, number, number], scale: 0.38, tiers: 1 },
-    { pos: [33.5, 0, -2.85] as [number, number, number], scale: 0.48, tiers: 2 },
-    { pos: [37.5, 0, -2.85] as [number, number, number], scale: 0.38, tiers: 1 },
-  ];
-  b1PavilionConfigs.forEach((cfg) => {
-    const p = buildThaiPavilion(
-      {
-        locationId: 'building-1',
-        position: cfg.pos,
-        scale: cfg.scale,
-        roofMat: mats.roofBrickOrange,
-        pillarMat: mats.wallSoftWhite,
-        tiers: cfg.tiers,
-        cruciform: true,
-      },
-      mats,
-    );
-    pavilionsB1.add(p);
-  });
-  tagInteractive(pavilionsB1, 'building-1');
+  // 3D-3. ร้าน KN COFFEE หน้าอาคาร 1 ข้างซ้าย ([23.4, 0, -2.55])
+  const knCoffee = buildKnCoffeeShop('kn-coffee', [23.4, 0, -2.55], mats);
 
   // 3E. อาคารห้องพยาบาล 1 ชั้น ข้างขวาอาคาร 1 ([53.8, 0, -6.0])
   const nursingRoom = buildAcademicBuilding(
@@ -2862,7 +3446,7 @@ export function buildEntireSchoolCampus(
     mats,
   );
 
-  // West cluster (ห้องประชุมกาญจนิกา, เมืองสิงห์, โรงอาหาร 3)
+  // West cluster (ห้องประชุมกาญจนิกา 1 ชั้น, เมืองสิงห์ 1 ชั้น, โรงอาหาร 3)
   const westCluster = new THREE.Group();
   const hall1 = buildAcademicBuilding(
     {
@@ -2870,7 +3454,7 @@ export function buildEntireSchoolCampus(
       position: [-46, 0, 6],
       width: 15,
       depth: 6.5,
-      floors: 2,
+      floors: 1,
       roofMat: mats.roofBrickOrange,
       trimMat: mats.wallTrimSlate,
     },
@@ -2882,7 +3466,7 @@ export function buildEntireSchoolCampus(
       position: [-50.5, 0, 12.2],
       width: 7,
       depth: 7.6,
-      floors: 2,
+      floors: 1,
       roofMat: mats.roofBrickOrange,
       trimMat: mats.wallTrimSlate,
     },
@@ -3095,7 +3679,7 @@ export function buildEntireSchoolCampus(
   const salaKhunPhaen = buildThaiPavilion(
     {
       locationId: 'sala-khun-phaen',
-      position: [22, 0, 58],
+      position: [-3.5, 0, 58],
       scale: 1.35,
       roofMat: mats.roofThaiRed,
       pillarMat: mats.brickPedestal,
@@ -3112,6 +3696,7 @@ export function buildEntireSchoolCampus(
     stairwell19,
     domeB1B9,
     pavilionsB1,
+    knCoffee,
     nursingRoom,
     walkwayNursingSnooker,
     buddhaShrine,
@@ -3169,7 +3754,7 @@ export function buildEntireSchoolCampus(
     [-42, 13, 18], // West Zone (Halls, Canteen B6, B6, SESA, Bodhi)
     [35, 16, 17], // East Sports Complex & Shrine
     [-55.4, 10, 44], // City Pillar Roundabout & Lak Mueang West
-    [16, 10, 50], // Lak Mueang Rd Entrance, Signs & Sala Khun Phaen
+    [4, 10, 50], // Lak Mueang Rd Entrance, Signs & Sala Khun Phaen
   ];
   nightPoolPositions.forEach(([x, y, z]) => {
     const pLight = new THREE.PointLight(0xffd27a, 0, 76, 1.3);

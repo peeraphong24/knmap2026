@@ -33,6 +33,7 @@ export interface CampusMaterialLibrary {
   sesaSignBoardMat: THREE.MeshStandardMaterial;
   thaiFlagMat: THREE.MeshStandardMaterial;
   skywalkSignMat: THREE.MeshStandardMaterial;
+  knCoffeeSignMat: THREE.MeshStandardMaterial;
   updateNightIntensity: (nightFactor: number) => void;
   dispose: () => void;
 }
@@ -252,6 +253,14 @@ export function createCampusMaterials(renderer: THREE.WebGLRenderer): CampusMate
     42,
     1280,
   );
+  const knCoffeeSignTex = createSchoolSignTexture(
+    'KN COFFEE',
+    '#3b2316',
+    '#fef3c7',
+    maxAniso,
+    84,
+    640,
+  );
   const thaiFlagTex = createThaiFlagTexture(maxAniso);
   const plazaTex = createPlazaTileTexture(maxAniso);
 
@@ -262,6 +271,7 @@ export function createCampusMaterials(renderer: THREE.WebGLRenderer): CampusMate
     skywalkSignTex,
     schoolSignTex,
     sesaSignTex,
+    knCoffeeSignTex,
     thaiFlagTex,
     plazaTex,
   ];
@@ -483,6 +493,15 @@ export function createCampusMaterials(renderer: THREE.WebGLRenderer): CampusMate
     metalness: 0.15,
   });
 
+  const knCoffeeSignMat = new THREE.MeshStandardMaterial({
+    map: knCoffeeSignTex,
+    emissive: 0xfbbf24,
+    emissiveMap: knCoffeeSignTex,
+    emissiveIntensity: 0.08,
+    roughness: 0.35,
+    metalness: 0.12,
+  });
+
   const allMaterials = [
     wallCream,
     wallSoftWhite,
@@ -516,6 +535,7 @@ export function createCampusMaterials(renderer: THREE.WebGLRenderer): CampusMate
     sesaSignBoardMat,
     thaiFlagMat,
     skywalkSignMat,
+    knCoffeeSignMat,
   ];
 
   return {
@@ -551,6 +571,7 @@ export function createCampusMaterials(renderer: THREE.WebGLRenderer): CampusMate
     sesaSignBoardMat,
     thaiFlagMat,
     skywalkSignMat,
+    knCoffeeSignMat,
     updateNightIntensity(nightFactor: number) {
       // Smoothly ignite windows, street lamps, plaza chandeliers, and landmark signs at night
       windowGlass.emissiveIntensity = nightFactor * 2.3;
@@ -559,6 +580,7 @@ export function createCampusMaterials(renderer: THREE.WebGLRenderer): CampusMate
       schoolSignBoardMat.emissiveIntensity = 0.06 + nightFactor * 1.05;
       sesaSignBoardMat.emissiveIntensity = 0.06 + nightFactor * 1.05;
       skywalkSignMat.emissiveIntensity = 0.05 + nightFactor * 0.9;
+      knCoffeeSignMat.emissiveIntensity = 0.08 + nightFactor * 1.1;
       goldAccent.emissiveIntensity = 0.08 + nightFactor * 0.55;
     },
     dispose() {
