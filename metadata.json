@@ -1,0 +1,8 @@
+{
+  "name": "แผนที่ 3 มิติ โรงเรียนกาญจนานุเคราะห์",
+  "description": "Interactive 3D Low-Poly School Map of Kanchananukroh School with day/night lighting, Thai floating labels, and smooth camera navigation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
