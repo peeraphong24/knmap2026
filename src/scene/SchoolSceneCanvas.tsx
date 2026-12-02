@@ -500,6 +500,21 @@ export const SchoolSceneCanvas: React.FC<SchoolSceneCanvasProps> = ({
             v.mesh.position.x += v.dir * v.speed * delta;
             if (v.dir === 1 && v.mesh.position.x > v.max) v.mesh.position.x = v.min;
             if (v.dir === -1 && v.mesh.position.x < v.min) v.mesh.position.x = v.max;
+
+            // Smoothly steer Lak Mueang Rd vehicles around the City Pillar roundabout at [-55.4, 44.0]
+            const t = (v.mesh.position.x - (-55.4)) / 8.8;
+            const baseZ = v.dir === 1 ? 46.8 : 41.2;
+            const baseRot = v.dir === 1 ? 0 : Math.PI;
+            if (Math.abs(t) < 1) {
+              const bump = 0.5 * (1 + Math.cos(Math.PI * t));
+              const sideSign = v.dir === 1 ? 1 : -1;
+              v.mesh.position.z = baseZ + sideSign * 3.1 * bump;
+              const dzDx = sideSign * 3.1 * (-(Math.PI / (2 * 8.8)) * Math.sin(Math.PI * t));
+              v.mesh.rotation.y = baseRot - Math.atan2(dzDx, 1);
+            } else {
+              v.mesh.position.z = baseZ;
+              v.mesh.rotation.y = baseRot;
+            }
           } else {
             v.mesh.position.z += v.dir * v.speed * delta;
             if (v.dir === 1 && v.mesh.position.z > v.max) v.mesh.position.z = v.min;

@@ -1986,9 +1986,35 @@ export function buildRoadsAndEnvironment(
   saengMedian.position.set(66.5, -0.03, 6);
   env.add(saengMedian);
 
+  // Roundabout road widening & central island for ศาลหลักเมืองกาญจนบุรี at [-55.4, 0, 44.0] (middle of Lak Mueang Rd across from Building 6 restroom)
+  const cityPillarAsphalt = new THREE.Mesh(
+    new THREE.CylinderGeometry(8.4, 8.4, 0.12, 28),
+    mats.asphalt,
+  );
+  cityPillarAsphalt.position.set(-55.4, -0.09, 44.0);
+  cityPillarAsphalt.receiveShadow = true;
+  env.add(cityPillarAsphalt);
+
+  const cityPillarCurb = new THREE.Mesh(
+    new THREE.CylinderGeometry(4.65, 4.85, 0.28, 24),
+    mats.concreteLight,
+  );
+  cityPillarCurb.position.set(-55.4, 0.14, 44.0);
+  cityPillarCurb.receiveShadow = true;
+  env.add(cityPillarCurb);
+
+  const cityPillarGrass = new THREE.Mesh(
+    new THREE.CylinderGeometry(4.35, 4.35, 0.3, 24),
+    mats.grassPark,
+  );
+  cityPillarGrass.position.set(-55.4, 0.16, 44.0);
+  cityPillarGrass.receiveShadow = true;
+  env.add(cityPillarGrass);
+
   // Lane dash markings (South & East roads)
   const dashMat = mats.wallSoftWhite;
   for (let x = -72; x <= 72; x += 6) {
+    if (Math.abs(x - (-55.4)) < 7.0) continue;
     for (const dz of [-3.1, 3.1]) {
       const dash = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.03, 0.22), dashMat);
       dash.position.set(x, 0.0, 44.0 + dz);
@@ -2288,8 +2314,8 @@ export function buildRoadsAndEnvironment(
   southPark.receiveShadow = true;
   env.add(southPark);
 
-  // Sidewalk plazas under the 3 landmarks
-  for (const lx of [-38, -8, 22]) {
+  // Sidewalk plaza under Sala Khun Phaen across Lak Mueang Rd
+  for (const lx of [22]) {
     const pad = new THREE.Mesh(new THREE.BoxGeometry(18, 0.14, 14), mats.concreteLight);
     pad.position.set(lx, 0.02, 58);
     pad.receiveShadow = true;
@@ -3052,12 +3078,12 @@ export function buildEntireSchoolCampus(
   const spiritHouse = buildSpiritHouse('spirit-house', [55.6, 0, 31.2], mats);
   const motorcycleParking = buildMotorcycleParking('motorcycle-parking', [-44, 0, 31.2], mats);
 
-  // 7. South Landmarks across Lak Mueang Rd
+  // 7. Landmarks: ศาลหลักเมือง (กลางถนนหลักเมือง แนวห้องน้ำอาคาร 6) & ศาลาขุนแผน (ฝั่งตรงข้ามถนนหลักเมือง)
   const cityPillar = buildThaiPavilion(
     {
       locationId: 'city-pillar',
-      position: [-38, 0, 58],
-      scale: 1.45,
+      position: [-55.4, 0.2, 44.0],
+      scale: 0.92,
       roofMat: mats.roofThaiGold,
       pillarMat: mats.wallSoftWhite,
       tiers: 3,
@@ -3065,8 +3091,6 @@ export function buildEntireSchoolCampus(
     },
     mats,
   );
-
-  const healthCenter = buildHistoricClinic('health-center-2481', [-8, 0, 58], mats);
 
   const salaKhunPhaen = buildThaiPavilion(
     {
@@ -3125,7 +3149,6 @@ export function buildEntireSchoolCampus(
     spiritHouse,
     motorcycleParking,
     cityPillar,
-    healthCenter,
     salaKhunPhaen,
   ];
 
@@ -3145,8 +3168,8 @@ export function buildEntireSchoolCampus(
     [28, 15, -15], // North-East Academic (B8, B9, B1, Dome, Nursing, Snooker)
     [-42, 13, 18], // West Zone (Halls, Canteen B6, B6, SESA, Bodhi)
     [35, 16, 17], // East Sports Complex & Shrine
-    [0, 10, 42], // Lak Mueang Rd Entrance & Signs
-    [-12, 10, 58], // City Pillar & South Landmarks
+    [-55.4, 10, 44], // City Pillar Roundabout & Lak Mueang West
+    [16, 10, 50], // Lak Mueang Rd Entrance, Signs & Sala Khun Phaen
   ];
   nightPoolPositions.forEach(([x, y, z]) => {
     const pLight = new THREE.PointLight(0xffd27a, 0, 76, 1.3);
